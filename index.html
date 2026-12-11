@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Epilepsia — simulateur pédagogique de crises d'épilepsie</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <div class="logo">⚡</div>
+    <div>
+      <h1>Epilepsia</h1>
+      <p>Une crise, c'est une zone du cerveau qui s'emballe. Ses symptômes révèlent ce que fait cette zone.</p>
+    </div>
+  </div>
+  <a class="ghost-btn" href="#learn">Comprendre en 1 minute ↓</a>
+</header>
+
+<section class="controls">
+  <div class="ctrl-row">
+    <span class="ctrl-label">Scénarios</span>
+    <div id="presets" class="chips"></div>
+  </div>
+  <div class="ctrl-row">
+    <span class="ctrl-label">Crises généralisées</span>
+    <div id="genButtons" class="chips"></div>
+    <div class="spacer"></div>
+    <button id="btnPropagate" class="action primary" title="La crise s'étend de proche en proche aux zones connectées">▶ Laisser se propager</button>
+    <button id="btnEnd" class="action" title="Arrêter la crise et voir la phase post-critique">■ Fin de crise</button>
+    <button id="btnReset" class="action subtle">↺ Réinitialiser</button>
+  </div>
+</section>
+
+<main class="grid">
+  <!-- ======================= CERVEAU ======================= -->
+  <section class="panel brain-panel">
+    <div class="panel-head">
+      <h2>Le cerveau</h2>
+      <div class="tabs" role="tablist">
+        <button class="tab" data-hemi="L">Hémisphère gauche <span class="badge" id="badgeL"></span></button>
+        <button class="tab" data-hemi="R">Hémisphère droit <span class="badge" id="badgeR"></span></button>
+      </div>
+    </div>
+    <p class="hint">Cliquez sur une ou plusieurs zones pour y déclencher une crise. Survolez-les (ou touchez-les) pour découvrir leur rôle.</p>
+
+    <div class="brain-views">
+      <figure>
+        <svg id="brainLat" viewBox="35 15 550 405" aria-label="Vue latérale du cerveau"></svg>
+        <figcaption>Face externe <span id="frontLat"></span></figcaption>
+      </figure>
+      <figure>
+        <svg id="brainMed" viewBox="35 15 550 405" aria-label="Coupe médiane du cerveau"></svg>
+        <figcaption>Coupe médiane : structures internes <span id="frontMed"></span></figcaption>
+      </figure>
+    </div>
+
+    <div class="legend" id="legend"></div>
+
+    <div class="zone-info" id="zoneInfo"></div>
+
+    <div class="dominance">
+      <span>Hémisphère dominant pour le langage :</span>
+      <div class="seg" id="domSeg">
+        <button data-dom="L">Gauche <small>(~95 % des droitiers)</small></button>
+        <button data-dom="R">Droit</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= HUMAIN ======================= -->
+  <section class="panel human-panel">
+    <div class="classif" id="classif">
+      <div class="classif-kicker">Classification ILAE</div>
+      <div class="classif-title" id="classifTitle">Pas de crise</div>
+      <div class="classif-sub" id="classifSub">Activité cérébrale normale.</div>
+    </div>
+
+    <div class="stage" id="stage">
+      <div class="bubble thought" id="thought"><div class="vis" id="visFx"></div><span id="thoughtText"></span></div>
+      <div class="bubble speech" id="speech"><span id="speechText"></span></div>
+      <div class="notes" id="notes"></div>
+
+      <svg id="human" viewBox="0 0 420 440" aria-label="Personne simulée">
+        <defs>
+          <radialGradient id="gHalo" cx="50%" cy="50%" r="50%">
+            <stop offset="60%" stop-color="var(--halo)" stop-opacity="0"/>
+            <stop offset="85%" stop-color="var(--halo)" stop-opacity=".45"/>
+            <stop offset="100%" stop-color="var(--halo)" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="gGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#ffe9a3" stop-opacity=".9"/>
+            <stop offset="100%" stop-color="#ffe9a3" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+
+        <ellipse class="floor" cx="210" cy="414" rx="150" ry="12"/>
+
+        <!-- double (sortie du corps) -->
+        <g id="ghost">
+          <circle cx="330" cy="70" r="20"/>
+          <path d="M312,94 Q330,86 348,94 L345,150 Q330,158 315,150 Z"/>
+        </g>
+
+        <g id="personPos">
+          <g id="personAnim">
+            <circle id="glow" cx="210" cy="180" r="150" fill="url(#gGlow)"/>
+
+            <g id="legR" class="leg" style="--dir:1">
+              <line class="limb pants" x1="192" y1="262" x2="189" y2="334"/>
+              <g class="shin">
+                <line class="limb pants" x1="189" y1="334" x2="187" y2="398"/>
+                <ellipse class="shoe" cx="180" cy="404" rx="17" ry="8"/>
+              </g>
+            </g>
+            <g id="legL" class="leg" style="--dir:-1">
+              <line class="limb pants" x1="228" y1="262" x2="231" y2="334"/>
+              <g class="shin">
+                <line class="limb pants" x1="231" y1="334" x2="233" y2="398"/>
+                <ellipse class="shoe" cx="240" cy="404" rx="17" ry="8"/>
+              </g>
+            </g>
+
+            <path class="torso" d="M170,142 Q210,128 250,142 L246,270 Q210,282 174,270 Z"/>
+            <path class="collar" d="M196,134 L210,150 L224,134"/>
+
+            <g id="armR" class="arm" style="--dir:1">
+              <line class="limb sleeve" x1="172" y1="148" x2="160" y2="208"/>
+              <g class="fore">
+                <line class="limb skin" x1="160" y1="208" x2="156" y2="266"/>
+                <circle class="hand skin-fill" cx="155" cy="272" r="10"/>
+                <g class="spark" id="fxR"><circle cx="150" cy="260" r="3"/><circle cx="164" cy="248" r="2.4"/><circle cx="148" cy="282" r="2.6"/><circle cx="166" cy="276" r="2"/></g>
+              </g>
+            </g>
+            <g id="armL" class="arm" style="--dir:-1">
+              <line class="limb sleeve" x1="248" y1="148" x2="260" y2="208"/>
+              <g class="fore">
+                <line class="limb skin" x1="260" y1="208" x2="264" y2="266"/>
+                <circle class="hand skin-fill" cx="265" cy="272" r="10"/>
+                <g class="spark" id="fxL"><circle cx="270" cy="260" r="3"/><circle cx="256" cy="248" r="2.4"/><circle cx="272" cy="282" r="2.6"/><circle cx="254" cy="276" r="2"/></g>
+              </g>
+            </g>
+
+            <rect class="skin-fill" x="200" y="110" width="20" height="28" rx="6"/>
+
+            <g id="head">
+              <circle id="halo" cx="210" cy="82" r="68" fill="url(#gHalo)"/>
+              <ellipse class="skin-fill" cx="170" cy="86" rx="7" ry="10"/>
+              <ellipse class="skin-fill" cx="250" cy="86" rx="7" ry="10"/>
+              <circle class="face skin-fill" cx="210" cy="82" r="40"/>
+              <path class="hair" d="M171,78 Q168,40 210,38 Q252,40 249,78 Q246,58 228,56 Q212,64 192,56 Q174,58 171,78 Z"/>
+              <ellipse class="cheek" cx="187" cy="96" rx="8" ry="5"/>
+              <ellipse class="cheek" cx="233" cy="96" rx="8" ry="5"/>
+              <path class="brow" id="browR" d="M188,68 Q196,64 204,68"/>
+              <path class="brow" id="browL" d="M216,68 Q224,64 232,68"/>
+              <g id="eyes">
+                <ellipse class="eye-white" cx="196" cy="80" rx="7.5" ry="6"/>
+                <ellipse class="eye-white" cx="224" cy="80" rx="7.5" ry="6"/>
+                <g id="pupils">
+                  <circle class="pupil" cx="196" cy="80" r="3.4"/>
+                  <circle class="pupil" cx="224" cy="80" r="3.4"/>
+                </g>
+                <g id="lids">
+                  <rect class="lid skin-fill" x="187" y="72" width="18" height="16"/>
+                  <rect class="lid skin-fill" x="215" y="72" width="18" height="16"/>
+                </g>
+              </g>
+              <g id="mouths">
+                <path class="m m-neutral" d="M200,101 Q210,106 220,101"/>
+                <path class="m m-smile" d="M197,98 Q210,111 223,98"/>
+                <path class="m m-laugh fill" d="M196,97 Q210,98 224,97 Q222,115 210,115 Q198,115 196,97 Z"/>
+                <ellipse class="m m-sing fill" cx="210" cy="104" rx="6" ry="8"/>
+                <ellipse class="m m-chew fill" cx="210" cy="103" rx="7" ry="3"/>
+                <path class="m m-flat" d="M200,103 L220,103"/>
+                <ellipse class="m m-open fill" cx="210" cy="104" rx="5" ry="6"/>
+                <ellipse class="m m-scream fill" cx="210" cy="106" rx="9" ry="11"/>
+                <path class="m m-fear" d="M199,105 Q204,100 210,104 Q216,108 221,103"/>
+                <path class="m m-cry" d="M199,107 Q210,98 221,107"/>
+                <path class="m m-grimace" d="M198,103 L203,100 L208,105 L213,100 L218,105 L222,102"/>
+                <ellipse class="m m-talk fill" cx="210" cy="103" rx="6" ry="4"/>
+              </g>
+              <path id="drool" d="M216,108 Q218,118 215,122 Q212,118 216,108 Z"/>
+              <g id="tears"><path d="M190,86 Q192,96 189,99 Q186,96 190,86 Z"/><path d="M230,86 Q232,96 229,99 Q226,96 230,86 Z"/></g>
+            </g>
+          </g>
+        </g>
+      </svg>
+
+      <div class="side-labels"><span>← son côté <b>droit</b></span><span>son côté <b>gauche</b> →</span></div>
+    </div>
+
+    <div class="awareness">
+      <span class="aw-label">Conscience</span>
+      <div class="aw-meter" id="awMeter">
+        <span data-aw="preserved">Préservée</span>
+        <span data-aw="impaired">Altérée</span>
+        <span data-aw="lost">Perdue</span>
+      </div>
+    </div>
+
+    <div class="eeg">
+      <div class="eeg-head"><span>EEG simplifié</span><span class="eeg-legend"><i class="l"></i>gauche <i class="r"></i>droit</span></div>
+      <canvas id="eeg" height="110"></canvas>
+    </div>
+
+    <ol class="timeline" id="timeline"></ol>
+  </section>
+</main>
+
+<section class="symptoms">
+  <div class="sym-col">
+    <h3><span class="dot subj"></span>Ce que la personne ressent</h3>
+    <p class="col-hint">Symptômes subjectifs : invisibles de l'extérieur.</p>
+    <div id="subjList" class="cards"></div>
+  </div>
+  <div class="sym-col">
+    <h3><span class="dot obj"></span>Ce que l'entourage observe</h3>
+    <p class="col-hint">Signes objectifs, visibles sur le personnage.</p>
+    <div id="objList" class="cards"></div>
+  </div>
+  <p class="cards-note">Cliquez sur une carte pour l'afficher ou la masquer sur le personnage. Par défaut, seuls les signes <b>typiques</b> sont joués : dans la réalité, une crise n'en montre que quelques-uns.</p>
+</section>
+
+<section class="learn" id="learn">
+  <h2>Comprendre l'épilepsie</h2>
+  <div class="learn-grid">
+    <article>
+      <h4>⚡ Une crise, c'est quoi ?</h4>
+      <p>Des milliards de neurones communiquent par de petites impulsions électriques, normalement désordonnées. Pendant une crise, un groupe de neurones se met à décharger <b>de façon excessive et synchronisée</b>, comme un stade entier qui crierait la même syllabe. L'épilepsie, c'est la tendance durable à faire de telles crises.</p>
+    </article>
+    <article>
+      <h4>🧭 Pourquoi des symptômes si variés ?</h4>
+      <p>La zone qui s'emballe exprime <b>sa propre fonction</b> : le cortex visuel fait voir des lumières, le cortex moteur fait bouger, l'amygdale fait peur, l'hippocampe produit un déjà-vu. Parfois c'est l'inverse : la zone saturée ne fonctionne plus (arrêt de la parole, cécité). La crise est une fenêtre sur l'organisation du cerveau.</p>
+    </article>
+    <article>
+      <h4>🎯 Focale ou généralisée ?</h4>
+      <p>Une crise <b>focale</b> naît dans un réseau d'un seul hémisphère. Ses premiers symptômes (l'« aura ») indiquent d'où elle part. Une crise <b>généralisée</b> embrase d'emblée les deux hémisphères. Une crise focale peut se propager et devenir <b>bilatérale tonico-clonique</b> : essayez le bouton « Laisser se propager ».</p>
+    </article>
+    <article>
+      <h4>👁️ Et la conscience ?</h4>
+      <p>Elle dépend de réseaux répartis des deux côtés (cortex fronto-pariétal, thalamus). Une crise limitée à une petite zone la laisse souvent intacte. Quand la décharge envahit ces réseaux, la personne se déconnecte : regard vide, gestes automatiques, puis aucun souvenir.</p>
+    </article>
+    <article>
+      <h4>🌙 Après la crise</h4>
+      <p>La zone épuisée récupère pendant quelques minutes à quelques heures : confusion, sommeil, paralysie transitoire d'un membre (Todd), difficulté à parler. Ces signes aident aussi le médecin à localiser l'origine.</p>
+    </article>
+    <article class="firstaid">
+      <h4>🩹 Face à une crise tonico-clonique</h4>
+      <ul>
+        <li><b>Protéger</b> : écarter les objets dangereux, protéger la tête.</li>
+        <li><b>Ne rien mettre dans la bouche</b>, ne pas contenir les mouvements.</li>
+        <li><b>Chronométrer</b>. Après les secousses : position latérale de sécurité.</li>
+        <li><b>Appeler le 15 / 112</b> si la crise dure plus de 5 minutes, se répète, en cas de blessure ou de première crise.</li>
+      </ul>
+    </article>
+  </div>
+  <p class="stat">Environ <b>50 millions</b> de personnes vivent avec une épilepsie dans le monde (OMS), dont environ <b>600 000</b> en France. Près de 7 personnes sur 10 peuvent être libérées de leurs crises par un traitement adapté.</p>
+</section>
+
+<section class="refs">
+  <h2>Sources scientifiques</h2>
+  <p>Chaque symptôme cite ses sources (numéros sur les cartes). La synthèse détaillée se trouve dans <code>LITTERATURE.md</code>.</p>
+  <ol id="refList"></ol>
+</section>
+
+<footer>
+  Outil de vulgarisation, simplifié volontairement. Il ne permet pas de diagnostiquer quoi que ce soit : en pratique, les crises se propagent vite et une même zone peut produire des signes très différents d'une personne à l'autre.
+  <div class="foot-links">
+    <a href="https://github.com/tanguyesteoule/epilepsia" target="_blank" rel="noopener">Code source &amp; sources scientifiques sur GitHub</a> ·
+    Code sous licence <a href="https://github.com/tanguyesteoule/epilepsia/blob/main/LICENSE" target="_blank" rel="noopener">MIT</a> ·
+    Contenu sous licence <a href="https://creativecommons.org/licenses/by/4.0/deed.fr" target="_blank" rel="noopener">CC BY 4.0</a>
+  </div>
+</footer>
+
+<script src="js/data.js"></script>
+<script src="js/brain.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
